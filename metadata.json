@@ -1,0 +1,5 @@
+{
+  "name": "Compatibility Test",
+  "description": "A fun web app to test compatibility between friends, couples, or teammates.",
+  "requestFramePermissions": []
+}
