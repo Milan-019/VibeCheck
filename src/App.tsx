@@ -1,8 +1,10 @@
+
 import React, { useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import StartScreen from './components/StartScreen';
 import QuizScreen from './components/QuizScreen';
 import ResultScreen from './components/ResultScreen';
+import { couplesQuestions, generalQuestions } from './data/questions';
 
 type Step = 'start' | 'quiz1' | 'quiz2' | 'result';
 
@@ -28,12 +30,15 @@ export default function App() {
     setAnswers2(answers);
     setStep('result');
   };
+  
+  // Select questions set based on relationshipType
+  const selectedQuestions = relationshipType === 'Couples' ? couplesQuestions : generalQuestions;
 
   const handleRestart = () => {
     setStep('start');
     setAnswers1([]);
     setAnswers2([]);
-    // Keep names and relationship type for convenience
+    // Optionally reset names/types if you want
   };
 
   return (
@@ -58,6 +63,7 @@ export default function App() {
           person1Name={person1Name}
           person2Name={person2Name}
           onComplete={handleQuiz1Complete}
+          questions={selectedQuestions}
         />
       )}
 
@@ -68,6 +74,7 @@ export default function App() {
           person1Name={person1Name}
           person2Name={person2Name}
           onComplete={handleQuiz2Complete}
+          questions={selectedQuestions}
         />
       )}
 
@@ -79,10 +86,12 @@ export default function App() {
           answers1={answers1}
           answers2={answers2}
           relationshipType={relationshipType}
+          questions={selectedQuestions}
           onRestart={handleRestart}
         />
       )}
     </AnimatePresence>
   );
 }
+
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { questions } from '../data/questions';
 
 interface ResultScreenProps {
   key?: string;
@@ -9,6 +8,7 @@ interface ResultScreenProps {
   answers1: string[];
   answers2: string[];
   relationshipType: string;
+  questions: { question: string; answers: string[] }[];
   onRestart: () => void;
 }
 
@@ -18,10 +18,13 @@ export default function ResultScreen({
   answers1,
   answers2,
   relationshipType,
+  questions,
   onRestart,
 }: ResultScreenProps) {
   const [score, setScore] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [song, setSong] = useState<string | null>(null);
+  const audioRef = React.useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     let totalPoints = 0;
@@ -41,18 +44,30 @@ export default function ResultScreen({
 
     const calculatedScore = Math.round((totalPoints / maxPoints) * 100);
 
+    // Select song based on score
+    let selectedSong = null;
+    if (calculatedScore <= 40) {
+      selectedSong = 'songs/song1.mp3'; // 0-40%
+    } else if (calculatedScore <= 60) {
+      selectedSong = 'songs/song2.mp3'; // 41-60%
+    } else if (calculatedScore <= 89) {
+      selectedSong = 'songs/song3.mp3'; // 61-89%
+    } else {
+      selectedSong = 'songs/song4.mp3'; // 90-100%
+    }
+    setSong(selectedSong);
 
     // Log the winner/result in the VS Code terminal via backend
-    const winnerDetails = getResultDetails(calculatedScore);
-    fetch('http://localhost:5000/log-winner', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        winner: winnerDetails.title,
-        names: `${person1Name} & ${person2Name}`,
-        score: calculatedScore
-      })
-    }).catch(() => {});
+    // const winnerDetails = getResultDetails(calculatedScore);
+    // fetch('http://localhost:5000/log-winner', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({
+    //     winner: winnerDetails.title,
+    //     names: `${person1Name} & ${person2Name}`,
+    //     score: calculatedScore
+    //   })
+    // }).catch(() => {});
 
     // Animate score counting up
     let currentScore = 0;
@@ -64,18 +79,21 @@ export default function ResultScreen({
       } else {
         setScore(currentScore);
       }
-    }, 20);
+    }, 10);
 
     return () => clearInterval(interval);
-  }, [answers1, answers2]);
+  }, [answers1, answers2, questions, person1Name, person2Name]);
+
+  // Play the song when it changes
+  useEffect(() => {
+    if (song && audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(() => {});
+    }
+  }, [song]);
 
   const getResultDetails = (finalScore: number) => {
     if (finalScore >= 90) {
-      return {
-        title: "Soulmates 💘",
-        message: "You two are practically the same person. It's almost scary.",
-      };
-    } else if (finalScore >= 70) {
       return {
         title: "Strong Bond 🤝",
         message: "A solid match! You balance each other out perfectly.",
@@ -202,6 +220,16 @@ export default function ResultScreen({
       <div className="fixed bottom-1/4 -right-20 pointer-events-none opacity-30">
         <div className="size-64 rounded-full bg-secondary blur-[100px]"></div>
       </div>
+      {/* Audio player for result song */}
+      {song && (
+        <audio
+          ref={audioRef}
+          src={song}
+          autoPlay
+          controls
+          style={{ display: 'block', margin: '2rem auto' }}
+        />
+      )}
     </motion.div>
   );
 }

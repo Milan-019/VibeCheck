@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+
 import { motion } from 'motion/react';
-import { questions } from '../data/questions';
 
 interface QuizScreenProps {
   key?: string;
@@ -8,6 +8,7 @@ interface QuizScreenProps {
   person1Name: string;
   person2Name: string;
   onComplete: (answers: string[]) => void;
+  questions: { question: string; answers: string[] }[];
 }
 
 export default function QuizScreen({
@@ -15,6 +16,7 @@ export default function QuizScreen({
   person1Name,
   person2Name,
   onComplete,
+  questions,
 }: QuizScreenProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
@@ -22,26 +24,21 @@ export default function QuizScreen({
 
   const handleNext = () => {
     if (!selectedOption) return;
-    
     const newAnswers = [...answers, selectedOption];
     setAnswers(newAnswers);
     setSelectedOption(null);
+    setCurrentQuestionIndex(currentQuestionIndex + 1);
+  };
 
-    if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-    } else {
-      onComplete(newAnswers);
-    }
+  const handleShowResult = () => {
+    if (!selectedOption) return;
+    const newAnswers = [...answers, selectedOption];
+    onComplete(newAnswers);
   };
 
   const progress = ((currentQuestionIndex) / questions.length) * 100;
-
-  const options = [
-    person1Name,
-    person2Name,
-    'Both',
-    'Depends'
-  ];
+  const currentQ = questions[currentQuestionIndex];
+  const options = currentQ.answers;
 
   return (
     <motion.div
@@ -95,7 +92,7 @@ export default function QuizScreen({
                     animate={{ opacity: 1, y: 0 }}
                     className="text-2xl sm:text-3xl md:text-5xl font-bold text-slate-900 leading-tight"
                   >
-                    {questions[currentQuestionIndex]}
+                    {currentQ.question}
                   </motion.h1>
                   <p className="text-slate-500 text-base sm:text-lg">Pick the vibe that fits best between you two</p>
                 </div>
@@ -119,14 +116,25 @@ export default function QuizScreen({
               </div>
             </div>
             <div className="flex justify-end w-full mt-2 md:mt-0">
-              <button 
-                onClick={handleNext}
-                disabled={!selectedOption}
-                className={`flex w-full md:w-auto min-w-[180px] group items-center justify-center gap-2 overflow-hidden rounded-2xl h-14 px-8 text-lg font-bold shadow-xl transition-all duration-300 ${selectedOption ? 'bg-gradient-to-r from-primary to-orange-500 text-white shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02] cursor-pointer' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
-              >
-                <span>Next Question</span>
-                <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
-              </button>
+              {currentQuestionIndex < questions.length - 1 ? (
+                <button 
+                  onClick={handleNext}
+                  disabled={!selectedOption}
+                  className={`flex w-full md:w-auto min-w-[180px] group items-center justify-center gap-2 overflow-hidden rounded-2xl h-14 px-8 text-lg font-bold shadow-xl transition-all duration-300 ${selectedOption ? 'bg-gradient-to-r from-primary to-orange-500 text-white shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02] cursor-pointer' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
+                >
+                  <span>Next Question</span>
+                  <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleShowResult}
+                  disabled={!selectedOption}
+                  className={`flex w-full md:w-auto min-w-[180px] group items-center justify-center gap-2 overflow-hidden rounded-2xl h-14 px-8 text-lg font-bold shadow-xl transition-all duration-300 ${selectedOption ? 'bg-gradient-to-r from-primary to-orange-500 text-white shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02] cursor-pointer' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
+                >
+                  <span>Show Result</span>
+                  <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">check_circle</span>
+                </button>
+              )}
             </div>
           </div>
         </main>
